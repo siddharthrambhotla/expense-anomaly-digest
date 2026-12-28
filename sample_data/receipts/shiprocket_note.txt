@@ -1,0 +1,8 @@
+Shiprocket - freight invoice
+Invoice date: 18/12/2026
+Invoice number: SR-88214
+
+  214 shipments, Bengaluru zone      5,480.00
+  RTO charges                         520.00
+  GST                                 200.00
+  Total: Rs. 6,200.00

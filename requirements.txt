@@ -1,0 +1,7 @@
+# No third-party packages are needed. The demo, the tests and the file, console
+# and SMTP channels all run on the Python 3.10+ standard library.
+#
+# Receipt PDFs are read with the pdftotext binary (poppler-utils). Install it on
+# the machine that runs the digest:
+#   apt-get install poppler-utils      # Debian/Ubuntu
+#   brew install poppler               # macOS
