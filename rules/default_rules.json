@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "notes": "First match wins. Patterns are case insensitive regular expressions tested against the statement description. Add your own file and pass it with RULES_PATH; those rules are checked before these.",
+  "rules": [
+    {"pattern": "shopify\\s*pay|razorpay|stripe\\s*payout|payment\\s*received|settlement|payout", "category": "Income", "note": "marketplace or gateway settlement"},
+    {"pattern": "refund|reversal|chargeback|credit\\s*note", "category": "Refunds", "note": "money coming back"},
+    {"pattern": "rent|landlord|lease", "category": "Rent & utilities", "note": "premises"},
+    {"pattern": "electricity|bescom|water\\s*bill|gas\\s*bill|broadband|airtel|jio|internet", "category": "Rent & utilities", "note": "utilities"},
+    {"pattern": "salary|payroll|wages|contractor|freelanc", "category": "Payroll & contractors", "note": "people"},
+    {"pattern": "aws|amazon\\s*web|google\\s*cloud|digitalocean|vercel|heroku|cloudflare", "category": "Software & subscriptions", "note": "hosting"},
+    {"pattern": "shopify|zoho|canva|adobe|notion|slack|figma|openai|anthropic|github|google\\s*workspace", "category": "Software & subscriptions", "note": "tools"},
+    {"pattern": "subscription|annual\\s*plan|monthly\\s*plan", "category": "Software & subscriptions", "note": "recurring tool"},
+    {"pattern": "meta\\s*ads|facebook|instagram|google\\s*ads|adwords|linkedin\\s*ads|tiktok", "category": "Marketing & ads", "note": "paid acquisition"},
+    {"pattern": "influencer|collab|sponsor", "category": "Marketing & ads", "note": "creator spend"},
+    {"pattern": "packaging|carton|boxes|label|tape|bubble|void\\s*fill", "category": "Inventory & supplies", "note": "packing"},
+    {"pattern": "supplier|wholesale|inventory|stock|raw\\s*material", "category": "Inventory & supplies", "note": "stock"},
+    {"pattern": "shiprocket|delhivery|bluedart|dtdc|ecom\\s*express|porter|courier|postage|royal\\s*mail|ups\\b|fedex", "category": "Shipping & courier", "note": "getting goods out"},
+    {"pattern": "indigo|air\\s*india|vistara|irctc|makemytrip|oyo|hotel|uber|ola|rapido|trainline|tfl", "category": "Travel & transport", "note": "travel"},
+    {"pattern": "swiggy|zomato|cafe|restaurant|coffee|bakery|deliveroo|pret", "category": "Meals", "note": "food"},
+    {"pattern": "chartered|accountant|audit|legal|advocate|consult", "category": "Professional services", "note": "advisers"},
+    {"pattern": "gst|tds|income\\s*tax|advance\\s*tax|hmrc|vat\\b", "category": "Taxes", "note": "tax"},
+    {"pattern": "bank\\s*charge|annual\\s*fee|late\\s*fee|interest|penalty|gst\\s*on\\s*fees", "category": "Fees & charges", "note": "bank costs"},
+    {"pattern": "atm|cash\\s*withdrawal", "category": "Cash", "note": "cash"},
+    {"pattern": "laptop|monitor|printer|camera|equipment|furniture|machinery", "category": "Equipment", "note": "capital spend"}
+  ]
+}

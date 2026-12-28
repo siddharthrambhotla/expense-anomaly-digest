@@ -10,7 +10,7 @@ import html
 from datetime import date, timedelta
 
 from .anomalies import baseline_span_days, run_checks, split_periods
-from .categorize import apply_categories, spend_by_category
+from .categorize import Rules, apply_categories, spend_by_category
 from .models import Digest, Finding, Transaction
 
 
@@ -18,11 +18,23 @@ def build_digest(
     transactions: list[Transaction],
     period_days: int = 7,
     business: str = "Kettle & Co",
+    rules: Rules | None = None,
 ) -> Digest:
-    apply_categories(transactions)
+    apply_categories(transactions, rules)
     current, baseline = split_periods(transactions, days=period_days)
     if not current:
-        current = transactions[-1:]
+        # Nothing to report on: an honest empty digest rather than a crash.
+        today = date.today()
+        return Digest(
+            period_start=today - timedelta(days=period_days - 1),
+            period_end=today,
+            total_spend=0.0,
+            total_income=0.0,
+            by_category={},
+            top_merchants=[],
+            findings=[],
+            transactions=[],
+        )
 
     period_end = max(item.date for item in current)
     period_start = period_end - timedelta(days=period_days - 1)

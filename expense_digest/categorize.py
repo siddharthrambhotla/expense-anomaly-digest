@@ -1,67 +1,89 @@
-"""Rules that turn a bank line into a category.
+"""Categories as rules, not a model.
 
-A bank description is a mess of reference numbers and city names. Each rule is a
-regex over the whole line, checked in order, and the first match wins. A
-business can add its own suppliers at the top of RULES without touching code
-anywhere else.
+A regex list, checked in order, first match wins. That is boring on purpose: the
+owner can see exactly why a line landed in a category, and can add their own
+supplier in one line of JSON without touching code. A rules file passed in with
+RULES_PATH is checked before the defaults, so a business can override anything.
 """
 from __future__ import annotations
 
+import json
+import os
 import re
+from dataclasses import dataclass
 
 from .models import Transaction
 
-RULES: list[tuple[str, str]] = [
-    # money in
-    (r"shopify\s*pay|razorpay|stripe\s*payout|payment\s*received|settlement|payout", "Income"),
-    # fixed costs
-    (r"rent|landlord|lease", "Rent & utilities"),
-    (r"electricity|bescom|water\s*bill|gas\s*bill|internet|airtel|jio|broadband", "Rent & utilities"),
-    # people
-    (r"salary|payroll|wages|contractor|freelanc", "Payroll & contractors"),
-    # software
-    (r"aws|amazon\s*web|google\s*cloud|digitalocean|vercel|heroku", "Software & subscriptions"),
-    (r"shopify|zoho|canva|adobe|notion|slack|figma|openai|anthropic|github", "Software & subscriptions"),
-    (r"subscription|annual\s*plan|monthly\s*plan", "Software & subscriptions"),
-    # marketing
-    (r"meta\s*ads|facebook|instagram|google\s*ads|adwords|linkedin\s*ads", "Marketing & ads"),
-    (r"influencer|collab|sponsor", "Marketing & ads"),
-    # stock and packaging
-    (r"packaging|carton|boxes|label|tape|bubble", "Inventory & supplies"),
-    (r"supplier|wholesale|inventory|stock|raw\s*material", "Inventory & supplies"),
-    # getting goods to customers
-    (r"shiprocket|delhivery|bluedart|dtdc|ecom\s*express|porter|courier|postage", "Shipping & courier"),
-    # travel
-    (r"indigo|air\s*india|vistara|irctc|makemytrip|oyo|hotel|uber|ola|rapido", "Travel & transport"),
-    # food
-    (r"swiggy|zomato|cafe|restaurant|coffee|bakery", "Meals"),
-    # professional
-    (r"chartered|accountant|audit|legal|advocate|consult", "Professional services"),
-    (r"gst|tds|income\s*tax|advance\s*tax", "Taxes"),
-    # money
-    (r"bank\s*charge|annual\s*fee|late\s*fee|interest|penalty|gst\s*on\s*fees", "Fees & charges"),
-    (r"atm|cash\s*withdrawal", "Cash"),
-    # equipment
-    (r"laptop|monitor|printer|camera|equipment|furniture", "Equipment"),
-    # refunds
-    (r"refund|reversal|chargeback|credit\s*note", "Refunds"),
-]
+DEFAULT_RULES_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "rules", "default_rules.json"
+)
 
 
-def categorise(transaction: Transaction) -> str:
-    line = f"{transaction.description}".lower()
-    if transaction.amount < 0 and "refund" in line:
-        return "Refunds"
-    for pattern, category in RULES:
-        if re.search(pattern, line):
-            return category
-    return "Uncategorised"
+@dataclass
+class Rule:
+    pattern: str
+    category: str
+    note: str = ""
+    source: str = "default"
+
+    def matches(self, text: str) -> bool:
+        return re.search(self.pattern, text, re.I) is not None
 
 
-def apply_categories(transactions: list[Transaction]) -> list[Transaction]:
+class Rules:
+    def __init__(self, rules: list[Rule] | None = None) -> None:
+        self.rules = rules or []
+
+    @classmethod
+    def load(cls, path: str = "", extra_path: str = "") -> "Rules":
+        """Defaults first, then the owner's file ahead of them."""
+        rules: list[Rule] = []
+        if extra_path:
+            rules.extend(_read(extra_path, source="user"))
+        rules.extend(_read(path or DEFAULT_RULES_PATH, source="default"))
+        return cls(rules)
+
+    def add(self, pattern: str, category: str, note: str = "") -> None:
+        self.rules.insert(0, Rule(pattern, category, note, source="user"))
+
+    def categorise(self, description: str) -> tuple[str, Rule | None]:
+        text = description.lower()
+        for rule in self.rules:
+            if rule.matches(text):
+                return rule.category, rule
+        return "Uncategorised", None
+
+    def explain(self, transaction: Transaction) -> dict:
+        category, rule = self.categorise(transaction.description)
+        return {
+            "description": transaction.description,
+            "merchant": transaction.merchant,
+            "category": category,
+            "rule": rule.pattern if rule else "",
+            "note": rule.note if rule else "no rule matched",
+            "source": rule.source if rule else "",
+        }
+
+
+def _read(path: str, source: str) -> list[Rule]:
+    if not path or not os.path.isfile(path):
+        return []
+    with open(path, encoding="utf-8") as handle:
+        payload = json.load(handle)
+    entries = payload.get("rules", payload if isinstance(payload, list) else [])
+    return [
+        Rule(entry["pattern"], entry["category"], entry.get("note", ""), source)
+        for entry in entries
+        if entry.get("pattern") and entry.get("category")
+    ]
+
+
+def apply_categories(transactions: list[Transaction], rules: Rules | None = None) -> list[Transaction]:
+    rules = rules or Rules.load()
     for transaction in transactions:
         if transaction.category in ("", "Uncategorised"):
-            transaction.category = categorise(transaction)
+            category, _ = rules.categorise(transaction.description)
+            transaction.category = category
     return transactions
 
 
@@ -70,7 +92,5 @@ def spend_by_category(transactions: list[Transaction]) -> dict[str, float]:
     for transaction in transactions:
         if not transaction.is_spend:
             continue
-        totals[transaction.category] = round(
-            totals.get(transaction.category, 0.0) + transaction.amount, 2
-        )
+        totals[transaction.category] = round(totals.get(transaction.category, 0.0) + transaction.amount, 2)
     return dict(sorted(totals.items(), key=lambda item: item[1], reverse=True))

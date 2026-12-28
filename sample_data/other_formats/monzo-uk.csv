@@ -1,0 +1,5 @@
+Transaction ID,Date,Time,Type,Name,Emoji,Category,Amount,Currency,Local amount,Local currency,Notes and #tags,Address,Description,Category split,Money Out,Money In
+tx_0001,01/12/2026,09:12:00,Card payment,Pret A Manger,,Eating out,-4.85,GBP,-4.85,GBP,,,PRET A MANGER,,4.85,
+tx_0002,02/12/2026,11:40:00,Direct debit,Adobe,,Bills,-19.99,GBP,-19.99,GBP,,,ADOBE MONTHLY,,19.99,
+tx_0003,03/12/2026,16:05:00,Faster payment,Stripe,,Income,420.00,GBP,420.00,GBP,,,STRIPE PAYOUT,,,420.00
+tx_0004,04/12/2026,08:30:00,Card payment,Royal Mail,,Shopping,-12.40,GBP,-12.40,GBP,,,ROYAL MAIL POSTAGE,,12.40,

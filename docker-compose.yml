@@ -1,0 +1,42 @@
+# One command: docker compose up --build
+#
+# The weekly service sleeps until Monday 08:00 and then sends. Statements and
+# receipts are mounted from the host so the owner can drop in new exports.
+services:
+  digest:
+    build: .
+    command: ["python", "-m", "expense_digest.cli", "schedule", "--weekday", "${SCHEDULE_WEEKDAY:-mon}", "--at", "${SCHEDULE_TIME:-08:00}", "--channel", "${CHANNEL:-smtp}"]
+    environment:
+      BUSINESS_NAME: ${BUSINESS_NAME:-Kettle & Co}
+      STATEMENTS_DIR: /data/statements
+      RECEIPTS_DIR: /data/receipts
+      OUT_DIR: /data/out
+      DIGEST_TO: ${DIGEST_TO:-}
+      DIGEST_FROM: ${DIGEST_FROM:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      RULES_PATH: /data/rules.json
+      PERIOD_DAYS: ${PERIOD_DAYS:-7}
+    volumes:
+      - ./statements:/data/statements:ro
+      - ./receipts:/data/receipts:ro
+      - ./out:/data/out
+      - ./rules.json:/data/rules.json:ro
+    restart: unless-stopped
+
+  # A one off run, useful for testing the configuration:
+  #   docker compose run --rm once
+  once:
+    build: .
+    profiles: ["manual"]
+    command: ["python", "-m", "expense_digest.cli", "run", "--channel", "console"]
+    environment:
+      STATEMENTS_DIR: /data/statements
+      RECEIPTS_DIR: /data/receipts
+      OUT_DIR: /data/out
+    volumes:
+      - ./sample_data/statements:/data/statements:ro
+      - ./sample_data/receipts:/data/receipts:ro
+      - ./out:/data/out

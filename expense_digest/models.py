@@ -46,6 +46,7 @@ class Digest:
     findings: list[Finding]
     transactions: list[Transaction]
     unmatched_receipts: list[str] = field(default_factory=list)
+    unreadable_receipts: list[str] = field(default_factory=list)
 
     @property
     def net(self) -> float:

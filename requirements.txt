@@ -1,7 +1,7 @@
-# No third-party packages are needed. The demo, the tests and the file, console
-# and SMTP channels all run on the Python 3.10+ standard library.
+# No third-party packages are needed. The demo, the tests and every channel run
+# on the Python 3.10+ standard library.
 #
-# Receipt PDFs are read with the pdftotext binary (poppler-utils). Install it on
-# the machine that runs the digest:
-#   apt-get install poppler-utils      # Debian/Ubuntu
-#   brew install poppler               # macOS
+# Two external binaries do the work the standard library cannot:
+#   pdftotext   (poppler-utils)  reads PDF receipts
+#   tesseract   (tesseract-ocr)  reads photographs of receipts
+# Without them the digest still runs and reports those receipts as unreadable.
